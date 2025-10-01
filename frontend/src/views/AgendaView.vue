@@ -12,6 +12,7 @@
       </v-card-title>
       <v-divider />
       <v-card-text>
+        <!-- Calendário com marcadores coloridos por prioridade -->
         <CalendarMonth
           :year="year"
           :month="month"
@@ -19,9 +20,36 @@
           :selected="selectedISO"
           @select-day="selectDay"
         />
+
+        <!-- Legenda das cores -->
+        <v-row dense class="mt-4">
+          <v-col
+            cols="12"
+            class="d-flex align-center flex-wrap"
+            style="gap: 12px"
+          >
+            <div class="d-flex align-center" style="gap: 6px">
+              <v-avatar size="12" color="error" />
+              <span class="text-body-2">Alta</span>
+            </div>
+            <div class="d-flex align-center" style="gap: 6px">
+              <v-avatar size="12" color="primary" />
+              <span class="text-body-2">Normal</span>
+            </div>
+            <div class="d-flex align-center" style="gap: 6px">
+              <v-avatar size="12" color="secondary" />
+              <span class="text-body-2">Baixa</span>
+            </div>
+            <div class="d-flex align-center" style="gap: 6px">
+              <v-avatar size="12" color="success" />
+              <span class="text-body-2">Concluída</span>
+            </div>
+          </v-col>
+        </v-row>
       </v-card-text>
     </v-card>
 
+    <!-- Lista do dia selecionado -->
     <v-card class="mt-6">
       <v-card-title class="text-subtitle-1">
         Tarefas em {{ selectedDateLabel }}
@@ -40,19 +68,17 @@
             :subtitle="t.notes"
           >
             <template #prepend>
+              <v-avatar :color="priorityColor(t)" size="22" class="me-2" />
               <v-checkbox-btn
                 :model-value="t.done"
                 @click="store.toggle(t.id)"
                 density="compact"
+                class="ms-2"
               />
             </template>
             <template #append>
-              <v-chip
-                :color="t.done ? 'success' : 'primary'"
-                variant="tonal"
-                size="small"
-              >
-                {{ t.done ? "Concluída" : "Pendente" }}
+              <v-chip :color="priorityColor(t)" variant="tonal" size="small">
+                {{ labelPrio(t.priority, t.done) }}
               </v-chip>
             </template>
           </v-list-item>
@@ -67,7 +93,7 @@ import { computed, ref } from "vue";
 import { useTasksStore } from "@/stores/tasks";
 import CalendarMonth from "@/components/calendar/CalendarMonth.vue";
 
-// Helpers locais
+// Helpers locais (sem UTC)
 function pad2(n) {
   return String(n).padStart(2, "0");
 }
@@ -116,4 +142,16 @@ const selectedDateLabel = computed(() =>
   })
 );
 const dayTasks = computed(() => store.byDate(selectedISO.value));
+
+// Cores por prioridade (done -> success)
+function priorityColor(t) {
+  if (t?.done) return "success";
+  if (t?.priority === "alta") return "error";
+  if (t?.priority === "baixa") return "secondary";
+  return "yellow"; // normal
+}
+function labelPrio(p, done) {
+  if (done) return "Concluída";
+  return p === "alta" ? "Alta" : p === "baixa" ? "Baixa" : "Normal";
+}
 </script>

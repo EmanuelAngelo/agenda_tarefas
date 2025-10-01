@@ -41,7 +41,7 @@ const headers = [
 ]
 
 function prioColor(p) {
-  return p === 'alta' ? 'error' : p === 'normal' ? 'primary' : 'secondary'
+  return p === 'alta' ? 'error' : p === 'normal' ? 'yellow' : 'secondary'
 }
 function labelPrio(p) {
   return p === 'alta' ? 'Alta' : p === 'baixa' ? 'Baixa' : 'Normal'
